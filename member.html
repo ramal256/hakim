@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account - Member Portal</title>
+  <meta name="theme-color" content="#2563eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Wealth Blueprint">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .amt-chips {
+      display: flex;
+      gap: 6px;
+      margin: 6px 0;
+      flex-wrap: wrap
+    }
+
+    .amt-chip {
+      background: #0f1c35;
+      border: 1px solid #ffffff15;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    .amt-chip:hover {
+      border-color: #16a34a;
+      color: #4ade80
+    }
+
+    .pay-group-card {
+      transition: 0.2s
+    }
+
+    .pay-group-card:hover {
+      border-color: #2563eb50
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOP APP NAVIGATION -->
+  <div class="nav-bar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" style="width:36px;height:36px;font-size:14px;background:#2563eb">WB</div>
+      <div>
+        <b style="font-size:14px;letter-spacing:0.5px">THE WEALTH BLUEPRINT</b><br>
+        <span style="font-size:10px;opacity:0.6">Member Portal & Group Dashboard</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="member.html" class="nav-link active">👤 Member Portal</a>
+      <a href="onboard.html" class="nav-link" id="onboardAccessLink" style="display:none">➕ Onboard Members</a>
+    </div>
+  </div>
+
+  <!-- MEMBER LOGIN SCREEN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div style="text-align:center;margin-bottom:18px">
+        <div style="font-size:36px">👤</div>
+        <h2 style="font-size:20px;margin-top:6px">Member Portal</h2>
+        <p style="font-size:11px;opacity:0.6;margin-top:2px">Sign in with your Name or Membership Number</p>
+      </div>
+
+      <input class="form-input" id="loginName" placeholder="Your Full Name (e.g. Nakato Aisha)"
+        onkeyup="if(event.key==='Enter') memberLogin()">
+      <input class="form-input" id="loginNum" placeholder="Membership Number (e.g. MEM-0001)"
+        onkeyup="if(event.key==='Enter') memberLogin()">
+
+      <button class="btn-green" onclick="memberLogin()" style="margin-top:10px;font-size:14px;padding:12px">🔓 Login to
+        My Account</button>
+      <div class="login-error" id="loginError"></div>
+    </div>
+  </div>
+
+  <!-- MEMBER PROFILE / CONTACT INFO & PAYMENT HISTORY MODAL -->
+  <div class="modal" id="memberInfoModal" onclick="if(event.target.id==='memberInfoModal') closeMemberInfoModal()">
+    <div class="modal-box wide" style="max-width:580px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="init" id="infoInit" style="width:52px;height:52px;font-size:18px;background:#2563eb">?</div>
+        <div style="flex:1">
+          <b id="infoName" style="font-size:16px">Member Name</b><br>
+          <span id="infoSub" style="font-size:11px;opacity:0.6;color:#4ade80">Active Member</span>
+        </div>
+        <span class="badge" id="infoStatusBadge" style="background:#16a34a">Active</span>
+      </div>
+
+      <div class="p-grid" style="margin-top:14px">
+        <div>
+          <span class="p-label">📞 Phone Number</span>
+          <div class="p-val" style="font-size:13px"><a id="infoPhoneLink" href="#"
+              style="color:#60a5fa;text-decoration:none"><span id="infoPhone">-</span></a></div>
+        </div>
+        <div>
+          <span class="p-label">✉️ Email Address</span>
+          <div class="p-val" style="font-size:13px"><a id="infoEmailLink" href="#"
+              style="color:#60a5fa;text-decoration:none"><span id="infoEmail">-</span></a></div>
+        </div>
+        <div>
+          <span class="p-label">📊 Status</span>
+          <div class="p-val" id="infoStatus">-</div>
+        </div>
+        <div>
+          <span class="p-label">📅 Joined Date</span>
+          <div class="p-val" id="infoJoined">-</div>
+        </div>
+      </div>
+
+      <!-- MEMBER FINANCIAL BREAKDOWN -->
+      <div class="balance-box" style="margin-top:12px;background:#0d182e;border:1px solid #16a34a40">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span class="p-label" style="color:#4ade80">Total Approved Contributions</span>
+            <div style="font-size:20px;font-weight:800;color:#4ade80" id="infoTotalPaid">0 UGX</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:#fbbf24;font-weight:700" id="infoPendingPaid">🕒 Pending: 0 UGX</div>
+            <div style="font-size:10px;opacity:0.6;margin-top:2px" id="infoTxnCount">0 record(s)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBER PAYMENT HISTORY LIST -->
+      <div style="margin-top:14px">
+        <h4 style="font-size:12px;opacity:0.8;margin-bottom:6px">📜 Member Payment History</h4>
+        <div id="infoPaymentHistory" style="max-height:200px;overflow-y:auto"></div>
+      </div>
+
+      <button onclick="closeMemberInfoModal()"
+        style="width:100%;margin-top:14px;background:transparent;border:1px solid #ffffff20;padding:10px;border-radius:12px;color:white;cursor:pointer">Close</button>
+    </div>
+  </div>
+
+  <!-- MEMBER APP (DASHBOARD) -->
+  <div id="memberApp" style="display:none">
+    <!-- HEADER -->
+    <div class="card header-card">
+      <div class="init" id="memberAvatar" style="background:#2563eb;width:42px;height:42px;font-size:14px">👤</div>
+      <div style="flex:1">
+        <b id="memberWelcomeName" style="font-size:15px">Member Name</b><br>
+        <span id="memberWelcomeSub" style="font-size:11px;opacity:0.6">MEM-0001 • Active</span>
+      </div>
+      <button onclick="logout()"
+        style="background:#dc2626;border:none;padding:10px 14px;border-radius:12px;color:white;font-weight:700;cursor:pointer">🚪
+        Logout</button>
+    </div>
+
+    <!-- ACCOUNT SUMMARY CARD -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="font-size:15px">👤 My Account Details</h3>
+        <span class="badge" id="detStatusBadge" style="background:#16a34a">Active</span>
+      </div>
+      <div class="p-grid" style="margin-top:10px">
+        <div><span class="p-label">Phone</span>
+          <div class="p-val" id="detPhone">-</div>
+        </div>
+        <div><span class="p-label">Email</span>
+          <div class="p-val" id="detEmail">-</div>
+        </div>
+        <div><span class="p-label">Membership No.</span>
+          <div class="p-val" id="detMemNo">-</div>
+        </div>
+        <div><span class="p-label">Joined</span>
+          <div class="p-val" id="detJoined">-</div>
+        </div>
+      </div>
+      <div class="balance-box">
+        <span class="p-label">Total Approved / Confirmed Paid</span>
+        <div style="font-size:22px;font-weight:800;color:#4ade80" id="detBalance">0 UGX</div>
+        <div style="font-size:11px;color:#fbbf24;margin-top:4px" id="detPendingBalance">🕒 Pending Approval: 0 UGX</div>
+      </div>
+    </div>
+
+    <!-- MAKE PAYMENT CARD -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3 style="font-size:15px">💳 Make a Payment</h3>
+        <span class="badge" style="background:#2563eb">Sent for Admin Approval</span>
+      </div>
+      <p style="font-size:11px;opacity:0.6;margin-bottom:10px">Enter payment details below. Status will be <b
+          style="color:#fbbf24">🕒 Pending</b> until confirmed by Admin.</p>
+
+      <span class="p-label">Amount (UGX)</span>
+      <input type="number" class="pay-amount-input" id="memPayAmount" placeholder="e.g. 150000"
+        oninput="updateMemberPayPreview()" onkeyup="if(event.key==='Enter') submitMemberPayment()">
+      <div class="amt-chips">
+        <div class="amt-chip" onclick="setQuickAmount(50000)">+50,000</div>
+        <div class="amt-chip" onclick="setQuickAmount(100000)">+100,000</div>
+        <div class="amt-chip" onclick="setQuickAmount(150000)">+150,000</div>
+        <div class="amt-chip" onclick="setQuickAmount(300000)">+300,000</div>
+        <div class="amt-chip" onclick="setQuickAmount(500000)">+500,000</div>
+      </div>
+
+      <span class="p-label" style="margin-top:8px;display:block">Payment Method</span>
+      <div class="pay-method-grid">
+        <div class="pay-method active" id="memMth1" onclick="selectMemberMethod(1,'MTN Mobile Money')">📱 MTN</div>
+        <div class="pay-method" id="memMth2" onclick="selectMemberMethod(2,'Airtel Money')">📱 Airtel</div>
+        <div class="pay-method" id="memMth3" onclick="selectMemberMethod(3,'Bank Transfer')">🏦 Bank</div>
+        <div class="pay-method" id="memMth4" onclick="selectMemberMethod(4,'Cash')">💵 Cash</div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <span class="p-label">Transaction Reference / ID</span>
+        <button onclick="refreshTxnId()"
+          style="background:transparent;border:none;color:#60a5fa;font-size:10px;cursor:pointer">🔄 Generate New
+          ID</button>
+      </div>
+      <input class="pay-txn" id="memPayTxn" placeholder="Auto-generated ID" oninput="updateMemberPayPreview()">
+
+      <div class="pay-preview" id="memPayPreview" style="margin:10px 0">Enter amount above to preview payment</div>
+
+      <button class="btn-green" onclick="submitMemberPayment()" style="font-size:14px;padding:12px">🚀 Submit Payment
+        for Admin Approval</button>
+      <div id="memPayStatus" style="font-size:12px;text-align:center;margin-top:8px;font-weight:600"></div>
+    </div>
+
+    <!-- SEARCH PAYMENT RECORDS & CSV EXPORT CARD -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="font-size:15px">📊 My Payment Records & Search</h3>
+        <button onclick="downloadMyCSV()"
+          style="background:#2563eb;border:none;padding:7px 12px;border-radius:10px;color:white;font-weight:700;font-size:11px;cursor:pointer">⬇
+          Download CSV</button>
+      </div>
+      <p style="font-size:11px;opacity:0.6;margin-bottom:8px">Filter your transactions by date, month, or keyword:</p>
+
+      <div class="filter-bar">
+        <input type="date" class="filter-select" id="recFilterDate" onchange="applyMemberFilter()">
+        <input type="month" class="filter-select" id="recFilterMonth" onchange="applyMemberFilter()">
+        <input class="filter-select" id="recFilterSearch" placeholder="🔍 Search Txn ID / method"
+          oninput="applyMemberFilter()">
+        <button class="filter-clear" onclick="clearMemberFilter()">✕ Clear</button>
+      </div>
+      <div class="filter-summary" id="recFilterSummary" style="font-size:11px;color:#60a5fa;margin-top:4px">Showing all
+        records</div>
+    </div>
+
+    <!-- SEPARATE PAYMENT HISTORY CARDS -->
+
+    <!-- 1. PENDING PAYMENTS (DISPLAYED BY DEFAULT UNDER THE CARD) -->
+    <div class="card pay-group-card" style="border:1px solid #f59e0b50">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:22px">🕒</span>
+          <div>
+            <b style="font-size:14px;color:#fbbf24">Pending Payments</b>
+            <div style="font-size:11px;opacity:0.6">Awaiting Admin Approval</div>
+          </div>
+        </div>
+        <span class="badge" id="pendingCountBadge"
+          style="background:#f59e0b22;color:#fbbf24;border:1px solid #f59e0b50">0 Pending</span>
+      </div>
+      <!-- Always displayed by default -->
+      <div id="pendingList" style="margin-top:12px"></div>
+    </div>
+
+    <!-- 2. APPROVED PAYMENTS (CLICK CARD TO EXPAND / HIDE) -->
+    <div class="card pay-group-card" style="border:1px solid #16a34a40;cursor:pointer"
+      onclick="toggleSection('approved')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:22px">✅</span>
+          <div>
+            <b style="font-size:14px;color:#4ade80">Approved Payments</b>
+            <div style="font-size:11px;opacity:0.6" id="approvedSubText">Tap card to view approved history</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge" id="approvedCountBadge"
+            style="background:#16a34a22;color:#4ade80;border:1px solid #16a34a50">0 Approved</span>
+          <span id="approvedArrow" style="font-size:12px;opacity:0.7">▼</span>
+        </div>
+      </div>
+      <!-- Hidden by default until member clicks on card -->
+      <div id="approvedList" style="display:none;margin-top:12px;border-top:1px solid #ffffff12;padding-top:10px"
+        onclick="event.stopPropagation()"></div>
+    </div>
+
+    <!-- 3. REJECTED PAYMENTS (CLICK CARD TO EXPAND / HIDE) -->
+    <div class="card pay-group-card" style="border:1px solid #f8717140;cursor:pointer"
+      onclick="toggleSection('rejected')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:22px">❌</span>
+          <div>
+            <b style="font-size:14px;color:#f87171">Rejected Payments</b>
+            <div style="font-size:11px;opacity:0.6" id="rejectedSubText">Tap card to view rejected payments</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge" id="rejectedCountBadge"
+            style="background:#f8717122;color:#f87171;border:1px solid #f8717150">0 Rejected</span>
+          <span id="rejectedArrow" style="font-size:12px;opacity:0.7">▼</span>
+        </div>
+      </div>
+      <!-- Hidden by default until member clicks on card -->
+      <div id="rejectedList" style="display:none;margin-top:12px;border-top:1px solid #ffffff12;padding-top:10px"
+        onclick="event.stopPropagation()"></div>
+    </div>
+
+    <!-- 👥 ALL MEMBERS DIRECTORY CARD -->
+    <div class="card">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:20px">👥</span>
+          <div>
+            <h3 style="font-size:15px">All Members Directory</h3>
+            <span style="font-size:10px;opacity:0.6">Click a member to see their phone & joined date</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge" id="directoryCountBadge" style="background:#a855f7">0 Members</span>
+        </div>
+      </div>
+
+      <input class="search-input" id="searchDirectory" placeholder="🔍 Search member by name..."
+        oninput="renderDirectory()">
+
+      <!-- Vertical List of Members -->
+      <div id="directoryList" style="margin-top:10px"></div>
+    </div>
+
+  </div>
+
+  <div id="supabaseStatus" role="alert" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:20;background:#7f1d1d;color:#fecaca;padding:12px;border-radius:8px;font-size:12px"></div>
+  <script src="backend.js"></script>
+  <script src="member.js"></script>
+</body>
+
+</html>

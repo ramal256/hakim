@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboard Members - The Wealth Blueprint</title>
+  <meta name="theme-color" content="#2563eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Wealth Blueprint">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="login-screen" id="onboardLoginScreen">
+    <div class="login-card">
+      <div style="text-align:center;margin-bottom:18px">
+        <div style="font-size:36px">🛡️</div>
+        <h2 style="font-size:20px;margin-top:6px">Admin Sign In Required</h2>
+        <p style="font-size:11px;opacity:0.6;margin-top:2px">Sign in as Chairperson, Treasurer, Secretary, or Auditor.</p>
+      </div>
+      <input class="form-input" id="onboardLoginName" placeholder="Full Name">
+      <input class="form-input" id="onboardLoginNum" placeholder="Membership Number (e.g. MEM-0001)" onkeyup="if(event.key==='Enter') onboardMemberLogin()">
+      <button class="btn-green" onclick="onboardMemberLogin()" style="font-size:14px;padding:12px">🔓 Sign In to Onboard Members</button>
+      <div class="login-error" id="onboardLoginError"></div>
+    </div>
+  </div>
+
+  <div id="onboardApp" style="display:none">
+
+  <!-- TOP APP NAVIGATION -->
+  <div class="nav-bar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" style="width:36px;height:36px;font-size:14px;background:#2563eb">WB</div>
+      <div>
+        <b style="font-size:14px;letter-spacing:0.5px">THE WEALTH BLUEPRINT</b><br>
+        <span style="font-size:10px;opacity:0.6">Member Onboarding & Group Management</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="onboard.html" class="nav-link active">➕ Onboard Members</a>
+      <a href="member.html" class="nav-link">👤 Member Portal</a>
+      <button class="nav-link" onclick="logoutOnboard()" style="background:transparent;border:0;color:inherit;cursor:pointer;font:inherit">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- GROUP OVERVIEW HEADER STATS -->
+  <div class="stats">
+    <div class="stat-card" onclick="switchOnboardTab('directory')">
+      <div style="display:flex;justify-content:space-between">
+        <span style="font-size:10px;opacity:0.6">Total Group Members</span>
+        <span>👥</span>
+      </div>
+      <div class="stat-big" id="statTotalMembers">0</div>
+      <div style="font-size:10px;color:#c084fc" id="statActiveMembers">0 Active</div>
+      <div class="stat-hint">Tap to view directory</div>
+    </div>
+
+    <div class="stat-card" onclick="switchOnboardTab('ledger')">
+      <div style="display:flex;justify-content:space-between">
+        <span style="font-size:10px;opacity:0.6">Total Confirmed Fund</span>
+        <span>💰</span>
+      </div>
+      <div style="font-size:14px;font-weight:800;margin-top:8px;color:#4ade80" id="statConfirmedFund">0 UGX</div>
+      <div style="font-size:10px;color:#4ade80" id="statConfirmedCount">0 Confirmed payments</div>
+      <div class="stat-hint">Tap to view ledger</div>
+    </div>
+
+    <div class="stat-card" onclick="switchOnboardTab('ledger')">
+      <div style="display:flex;justify-content:space-between">
+        <span style="font-size:10px;opacity:0.6">Pending Approvals</span>
+        <span>🕒</span>
+      </div>
+      <div class="stat-big" id="statPendingCount" style="color:#fbbf24">0</div>
+      <div style="font-size:10px;color:#fbbf24" id="statPendingTotal">0 UGX</div>
+      <div class="stat-hint">Tap to view pending</div>
+    </div>
+
+    <div class="stat-card" onclick="switchOnboardTab('onboard')">
+      <div style="display:flex;justify-content:space-between">
+        <span style="font-size:10px;opacity:0.6">Quick Action</span>
+        <span>✨</span>
+      </div>
+      <div style="font-size:14px;font-weight:800;margin-top:8px;color:#60a5fa">+ New Member</div>
+      <div style="font-size:10px;color:#94a3b8">Instant Onboarding</div>
+      <div class="stat-hint">Tap to onboard</div>
+    </div>
+  </div>
+
+  <!-- MAIN TAB SWITCHER -->
+  <div class="tabs">
+    <div class="tab active" id="tabBtnOnboard" onclick="switchOnboardTab('onboard')">➕ Onboard New Member</div>
+    <div class="tab" id="tabBtnDirectory" onclick="switchOnboardTab('directory')">👥 All Group Members (<span
+        id="tabBadgeMemCount">0</span>)</div>
+    <div class="tab" id="tabBtnLedger" onclick="switchOnboardTab('ledger')">📜 Group Payment History</div>
+  </div>
+
+  <!-- ================= TAB 1: ONBOARD NEW MEMBER FORM ================= -->
+  <div id="viewOnboardTab">
+    <div style="display:grid;grid-template-columns:1fr;gap:14px">
+      <!-- FORM CARD -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div>
+            <h2 style="font-size:17px;font-weight:800">➕ Onboard New Group Member</h2>
+            <p style="font-size:11px;opacity:0.6;margin-top:2px">Register a new member to The Wealth Blueprint group</p>
+          </div>
+          <span class="badge" style="background:#2563eb">Auto ID Generated</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input class="form-input" id="obName" placeholder="e.g. Mukasa David" oninput="updateLivePreview()"
+              autofocus>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number *</label>
+            <input class="form-input" id="obPhone" placeholder="+256 772 000 000" oninput="updateLivePreview()">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email Address (Optional)</label>
+            <input class="form-input" id="obEmail" placeholder="e.g. david@email.com" oninput="updateLivePreview()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Membership Number *</label>
+            <input class="form-input" id="obMemNo" placeholder="MEM-0005" oninput="updateLivePreview()">
+            <div class="form-hint">Auto-assigned next number in sequence</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Membership Status</label>
+            <select class="form-input" id="obStatus" onchange="updateLivePreview()">
+              <option value="Active">Active</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div class="form-group" id="onboardRoleField">
+            <label class="form-label">Group Role</label>
+            <select class="form-input" id="obRole" onchange="updateLivePreview()">
+              <option value="Member">General Member</option>
+              <option value="Chairperson">Chairperson</option>
+              <option value="Vice-Chairperson">Vice-Chairperson</option>
+              <option value="Secretary">Secretary</option>
+              <option value="Treasurer">Treasurer</option>
+              <option value="Auditor">Auditor</option>
+              <option value="Committee">Committee Member</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date Joined</label>
+            <input type="date" class="form-input" id="obJoined" oninput="updateLivePreview()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes / Residence (Optional)</label>
+            <input class="form-input" id="obNotes" placeholder="e.g. Kampala, Central Division">
+          </div>
+        </div>
+
+        <!-- INITIAL CONTRIBUTION SECTION -->
+        <div style="background:#0a1329;border:1px solid #ffffff12;border-radius:14px;padding:14px;margin:12px 0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div>
+              <b style="font-size:13px;color:#4ade80">💳 Initial Member Contribution (Optional)</b>
+              <div style="font-size:10px;opacity:0.6">Record starting savings/deposit directly with onboarding</div>
+            </div>
+            <span
+              style="font-size:10px;background:#16a34a22;color:#4ade80;padding:3px 8px;border-radius:6px;font-weight:700">UGX</span>
+          </div>
+
+          <label class="form-label">Contribution Amount (UGX)</label>
+          <input type="number" class="pay-amount-input" id="obPayAmount" placeholder="0 or e.g. 150000"
+            oninput="updateLivePreview()">
+          <div class="amt-chips">
+            <div class="amt-chip" onclick="setObQuickAmount(50000)">+50,000</div>
+            <div class="amt-chip" onclick="setObQuickAmount(100000)">+100,000</div>
+            <div class="amt-chip" onclick="setObQuickAmount(150000)">+150,000</div>
+            <div class="amt-chip" onclick="setObQuickAmount(300000)">+300,000</div>
+            <div class="amt-chip" onclick="setObQuickAmount(500000)">+500,000</div>
+            <div class="amt-chip" onclick="setObQuickAmount(0)" style="border-color:#f8717150;color:#f87171">Clear
+              Amount</div>
+          </div>
+
+          <label class="form-label" style="margin-top:10px">Payment Method</label>
+          <div class="pay-method-grid">
+            <div class="pay-method active" id="obMth1" onclick="selectObMethod(1,'MTN Mobile Money')">📱 MTN</div>
+            <div class="pay-method" id="obMth2" onclick="selectObMethod(2,'Airtel Money')">📱 Airtel</div>
+            <div class="pay-method" id="obMth3" onclick="selectObMethod(3,'Bank Transfer')">🏦 Bank</div>
+            <div class="pay-method" id="obMth4" onclick="selectObMethod(4,'Cash')">💵 Cash</div>
+          </div>
+
+          <div class="form-row" style="margin-top:8px">
+            <div class="form-group">
+              <label class="form-label">Initial Payment Status</label>
+              <div class="form-input" style="color:#fbbf24">🕒 Pending Admin Approval</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Transaction Reference</label>
+              <input class="form-input" id="obPayTxn" placeholder="Auto-generated ID" oninput="updateLivePreview()">
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE PREVIEW BADGE CARD -->
+        <div style="margin:12px 0">
+          <span class="form-label">🪪 Live Member ID Preview</span>
+          <div class="preview-badge-card" style="margin-top:4px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div style="display:flex;gap:12px;align-items:center">
+                <div class="init" id="prevInit" style="width:50px;height:50px;font-size:18px;background:#2563eb">?</div>
+                <div>
+                  <b id="prevName" style="font-size:16px;color:white">Member Name</b><br>
+                  <span id="prevRole" style="font-size:11px;color:#93c5fd">General Member</span> •
+                  <span id="prevMemNo" style="font-size:11px;font-weight:700;color:#facc15">MEM-0005</span>
+                </div>
+              </div>
+              <span class="badge" id="prevStatusBadge" style="background:#16a34a">Active</span>
+            </div>
+            <div class="p-grid" style="margin-top:12px;background:#050d2180">
+              <div><span class="p-label">Phone</span>
+                <div class="p-val" id="prevPhone">-</div>
+              </div>
+              <div><span class="p-label">Email</span>
+                <div class="p-val" id="prevEmail">-</div>
+              </div>
+              <div><span class="p-label">Date Joined</span>
+                <div class="p-val" id="prevJoined">-</div>
+              </div>
+              <div><span class="p-label">Initial Contribution</span>
+                <div class="p-val" id="prevDeposit" style="color:#4ade80">0 UGX</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-green" onclick="submitOnboardMember()" style="font-size:15px;padding:14px;margin-top:10px">
+          🚀 Complete Member Onboarding & Register in Group
+        </button>
+        <button onclick="resetOnboardForm()"
+          style="width:100%;margin-top:8px;background:transparent;border:1px solid #ffffff20;padding:10px;border-radius:12px;color:#94a3b8;cursor:pointer">
+          🔄 Reset Form Fields
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: GROUP MEMBERS DIRECTORY ================= -->
+  <div id="viewDirectoryTab" style="display:none">
+    <div class="card">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <div>
+          <h2 style="font-size:17px;font-weight:800">👥 Group Members Directory</h2>
+          <p style="font-size:11px;opacity:0.6;margin-top:2px">Select any member to inspect full details and complete
+            payment history</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button onclick="exportAllMembersCSV()"
+            style="background:#2563eb;border:none;padding:9px 14px;border-radius:10px;color:white;font-size:11px;font-weight:700;cursor:pointer">⬇
+            Export Members CSV</button>
+          <button onclick="switchOnboardTab('onboard')"
+            style="background:#16a34a;border:none;padding:9px 14px;border-radius:10px;color:white;font-size:11px;font-weight:700;cursor:pointer">+
+            Onboard New</button>
+        </div>
+      </div>
+
+      <!-- FILTER & SEARCH BAR -->
+      <div class="filter-bar">
+        <input class="filter-select" id="dirSearch" placeholder="🔍 Search name, phone, email, MEM-ID..."
+          oninput="renderGroupDirectory()">
+        <select class="filter-select" id="dirFilterStatus" onchange="renderGroupDirectory()">
+          <option value="">All Statuses (Active & Pending)</option>
+          <option value="Active">Active Only</option>
+          <option value="Pending">Pending Only</option>
+        </select>
+        <select class="filter-select" id="dirSort" onchange="renderGroupDirectory()">
+          <option value="newest">Sort: Newest Onboarded First</option>
+          <option value="highest_paid">Sort: Highest Amount Paid</option>
+          <option value="name_asc">Sort: Name (A to Z)</option>
+          <option value="mem_no">Sort: Membership Number</option>
+        </select>
+        <button class="filter-clear" onclick="clearDirFilters()">✕ Reset Filters</button>
+      </div>
+
+      <div id="dirFilterSummary" style="font-size:11px;color:#60a5fa;margin:6px 0">Showing all group members</div>
+
+      <!-- MEMBERS GRID -->
+      <div class="members-grid" id="groupMembersList"></div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: GROUP PAYMENT HISTORY LEDGER ================= -->
+  <div id="viewLedgerTab" style="display:none">
+    <div class="card">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <div>
+          <h2 style="font-size:17px;font-weight:800">📜 All Group Payment History & Ledger</h2>
+          <p style="font-size:11px;opacity:0.6;margin-top:2px">Real-time transparent record of all group member
+            transactions</p>
+        </div>
+        <button onclick="exportGroupLedgerCSV()"
+          style="background:#2563eb;border:none;padding:9px 14px;border-radius:10px;color:white;font-size:11px;font-weight:700;cursor:pointer">⬇
+          Download Ledger CSV</button>
+      </div>
+
+      <!-- LEDGER FILTERS -->
+      <div class="filter-bar">
+        <input class="filter-select" id="ledSearch" placeholder="🔍 Search member name, txn ID, phone..."
+          oninput="renderGroupLedger()">
+        <select class="filter-select" id="ledMemberFilter" onchange="renderGroupLedger()">
+          <option value="">All Group Members</option>
+        </select>
+        <select class="filter-select" id="ledStatusFilter" onchange="renderGroupLedger()">
+          <option value="">All Statuses (Confirmed, Pending, Rejected)</option>
+          <option value="Confirmed">✅ Confirmed Only</option>
+          <option value="Pending">🕒 Pending Only</option>
+          <option value="Rejected">❌ Rejected Only</option>
+        </select>
+        <button class="filter-clear" onclick="clearLedgerFilters()">✕ Reset Filters</button>
+      </div>
+
+      <!-- LEDGER STATS -->
+      <div class="rec-stats">
+        <div class="rec-stat">💰 Filtered Total: <span id="ledTotalAmount" style="color:#4ade80">0 UGX</span></div>
+        <div class="rec-stat">✅ Confirmed Amount: <span id="ledConfirmedTotal" style="color:#4ade80">0 UGX</span> (<span
+            id="ledConfirmedCount">0</span>)</div>
+        <div class="rec-stat">🕒 Pending Amount: <span id="ledPendingTotal" style="color:#fbbf24">0 UGX</span> (<span
+            id="ledPendingCount">0</span>)</div>
+      </div>
+
+      <!-- LEDGER LIST -->
+      <div id="groupLedgerList" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: MEMBER DETAILS & FULL PAYMENT HISTORY ================= -->
+  <div class="modal" id="memberDetailsModal"
+    onclick="if(event.target.id==='memberDetailsModal') closeMemberDetailsModal()">
+    <div class="modal-box wide" style="max-width:650px">
+      <!-- MODAL HEADER -->
+      <div
+        style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #ffffff15;padding-bottom:12px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="init" id="mdInit" style="width:52px;height:52px;font-size:18px;background:#2563eb">?</div>
+          <div>
+            <b id="mdName" style="font-size:17px">Member Name</b><br>
+            <span id="mdRoleBadge" style="font-size:11px;color:#93c5fd;font-weight:700">General Member</span> •
+            <span id="mdMemNo" style="font-size:11px;font-weight:700;color:#facc15">MEM-0001</span>
+          </div>
+        </div>
+        <span class="badge" id="mdStatusBadge" style="background:#16a34a">Active</span>
+      </div>
+
+      <!-- MEMBER CONTACT & INFO GRID -->
+      <div class="p-grid" style="margin-top:14px">
+        <div>
+          <span class="p-label">📞 Phone Number</span>
+          <div class="p-val" style="font-size:12px"><a id="mdPhoneLink" href="#"
+              style="color:#60a5fa;text-decoration:none"><span id="mdPhone">-</span></a></div>
+        </div>
+        <div>
+          <span class="p-label">✉️ Email Address</span>
+          <div class="p-val" style="font-size:12px"><a id="mdEmailLink" href="#"
+              style="color:#60a5fa;text-decoration:none"><span id="mdEmail">-</span></a></div>
+        </div>
+        <div>
+          <span class="p-label">📅 Date Joined</span>
+          <div class="p-val" id="mdJoined">-</div>
+        </div>
+        <div>
+          <span class="p-label">📍 Residence / Notes</span>
+          <div class="p-val" id="mdNotes">-</div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:12px">
+        <label class="form-label">Group Role / Access</label>
+        <select class="form-input" id="mdRoleSelect">
+          <option value="Member">General Member</option>
+          <option value="Chairperson">Chairperson</option>
+          <option value="Vice-Chairperson">Vice-Chairperson</option>
+          <option value="Secretary">Secretary</option>
+          <option value="Treasurer">Treasurer</option>
+          <option value="Auditor">Auditor</option>
+          <option value="Committee">Committee Member</option>
+        </select>
+        <div class="form-hint">Chairpersons, Treasurers, Secretaries, and Auditors can onboard members but cannot approve payments.</div>
+        <button class="btn-green" onclick="saveMemberRole()" style="margin-top:8px">💾 Save Role</button>
+      </div>
+
+      <!-- MEMBER FINANCIAL SUMMARY CARD -->
+      <div class="balance-box" style="margin-top:12px;background:#0d182e;border:1px solid #16a34a40">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <span class="p-label" style="color:#4ade80">Total Approved Contributions Paid</span>
+            <div style="font-size:22px;font-weight:800;color:#4ade80" id="mdTotalPaid">0 UGX</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:#fbbf24;font-weight:700" id="mdPendingPaid">🕒 Pending: 0 UGX</div>
+            <div style="font-size:10px;opacity:0.6;margin-top:2px" id="mdTxnCount">0 total transaction(s)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBER PAYMENT HISTORY SECTION -->
+      <div style="margin-top:16px">
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:16px">📜</span>
+            <b style="font-size:13px">Payment & Contribution History</b>
+          </div>
+          <button onclick="exportSingleMemberCSV()"
+            style="background:#1e293b;border:1px solid #ffffff20;padding:6px 10px;border-radius:8px;color:#93c5fd;font-size:11px;cursor:pointer">⬇
+            Export Statement</button>
+        </div>
+
+        <input class="search-input" id="mdSearchHistory"
+          placeholder="🔍 Filter member's transactions by method, ID, date..." oninput="filterMemberHistoryModal()">
+
+        <div id="mdHistoryList" style="max-height:240px;overflow-y:auto;margin-top:8px"></div>
+      </div>
+
+      <!-- MODAL ACTIONS -->
+      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn-green" id="mdBtnAddPay" onclick="openAddPaymentForSelected()"
+          style="flex:1;padding:11px;font-size:12px">+ Add Payment for Member</button>
+        <button class="btn-add" id="mdBtnLoginAs" onclick="loginAsSelectedMember()"
+          style="flex:1;padding:11px;font-size:12px;background:#2563eb">👤 Open Member Portal</button>
+        <button onclick="closeMemberDetailsModal()"
+          style="width:100%;margin-top:4px;background:transparent;border:1px solid #ffffff20;padding:10px;border-radius:12px;color:white;cursor:pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD PAYMENT FOR MEMBER ================= -->
+  <div class="modal" id="addPayModal" onclick="if(event.target.id==='addPayModal') closeAddPayModal()">
+    <div class="modal-box wide">
+      <h3 style="margin-bottom:12px">💳 Add Payment for Member</h3>
+      <div class="form-group">
+        <label class="form-label">Member</label>
+        <select class="pay-member-select" id="quickPayMember" onchange="updateQuickPayPreview()"></select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Amount (UGX)</label>
+        <input type="number" class="pay-amount-input" id="quickPayAmount" placeholder="e.g. 150000"
+          oninput="updateQuickPayPreview()">
+      </div>
+
+      <div class="amt-chips">
+        <div class="amt-chip" onclick="setQuickPayAmount(50000)">+50,000</div>
+        <div class="amt-chip" onclick="setQuickPayAmount(100000)">+100,000</div>
+        <div class="amt-chip" onclick="setQuickPayAmount(150000)">+150,000</div>
+        <div class="amt-chip" onclick="setQuickPayAmount(300000)">+300,000</div>
+      </div>
+
+      <label class="form-label" style="margin-top:8px">Payment Method</label>
+      <div class="pay-method-grid">
+        <div class="pay-method active" id="qpMth1" onclick="selectQuickPayMethod(1,'MTN Mobile Money')">📱 MTN</div>
+        <div class="pay-method" id="qpMth2" onclick="selectQuickPayMethod(2,'Airtel Money')">📱 Airtel</div>
+        <div class="pay-method" id="qpMth3" onclick="selectQuickPayMethod(3,'Bank Transfer')">🏦 Bank</div>
+        <div class="pay-method" id="qpMth4" onclick="selectQuickPayMethod(4,'Cash')">💵 Cash</div>
+      </div>
+
+      <div class="form-row" style="margin-top:8px">
+        <div class="form-group">
+          <label class="form-label">Payment Status</label>
+          <select class="form-input" id="quickPayStatus" onchange="updateQuickPayPreview()">
+            <option value="Confirmed">✅ Confirmed / Approved</option>
+            <option value="Pending">🕒 Pending Admin Approval</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Transaction ID</label>
+          <input class="pay-txn" id="quickPayTxn" placeholder="Auto-generated ID">
+        </div>
+      </div>
+
+      <div class="pay-preview" id="quickPayPreview">Select member and enter amount</div>
+
+      <button class="btn-green" onclick="submitQuickPayment()" style="margin-top:10px">💾 Save Payment</button>
+      <button onclick="closeAddPayModal()"
+        style="width:100%;margin-top:8px;background:transparent;border:1px solid #ffffff20;padding:10px;border-radius:12px;color:white;cursor:pointer">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ONBOARD SUCCESS ================= -->
+  <div class="modal" id="onboardSuccessModal"
+    onclick="if(event.target.id==='onboardSuccessModal') closeOnboardSuccessModal()">
+    <div class="modal-box" style="text-align:center">
+      <div style="font-size:48px;margin-bottom:8px">🎉</div>
+      <h3 style="font-size:18px;color:#4ade80">Member Onboarded Successfully!</h3>
+      <p style="font-size:12px;opacity:0.7;margin-top:4px">The new member has been registered to The Wealth Blueprint
+        group.</p>
+
+      <div
+        style="background:#070e21;border:1px solid #16a34a40;border-radius:14px;padding:14px;margin:14px 0;text-align:left">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <b id="sucName" style="font-size:15px;color:white">Name</b>
+          <span class="badge" id="sucStatus" style="background:#16a34a">Active</span>
+        </div>
+        <div class="p-grid" style="background:#0a1329;margin:0">
+          <div><span class="p-label">Membership No.</span>
+            <div class="p-val" id="sucMemNo" style="color:#facc15;font-weight:800">-</div>
+          </div>
+          <div><span class="p-label">Phone</span>
+            <div class="p-val" id="sucPhone">-</div>
+          </div>
+          <div><span class="p-label">Group Role</span>
+            <div class="p-val" id="sucRole">-</div>
+          </div>
+          <div><span class="p-label">Initial Deposit</span>
+            <div class="p-val" id="sucDeposit" style="color:#4ade80">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn-add" onclick="viewOnboardedMemberDetails()" style="background:#2563eb">👁️ View Member &
+          Payment History</button>
+        <button class="btn-green" onclick="loginAsNewlyOnboardedMember()">👤 Open Member Portal as This Member</button>
+        <button onclick="closeOnboardSuccessModal()"
+          style="background:transparent;border:1px solid #ffffff20;padding:10px;border-radius:12px;color:#94a3b8;cursor:pointer">Done</button>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <div id="supabaseStatus" role="alert" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:20;background:#7f1d1d;color:#fecaca;padding:12px;border-radius:8px;font-size:12px"></div>
+  <script src="backend.js"></script>
+  <script src="onboard.js"></script>
+</body>
+
+</html>

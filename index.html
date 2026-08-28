@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Portal - Payments & Records</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wealth Blueprint">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ADMIN LOGIN SCREEN (When logged out) -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:36px">🛡️</div>
+      <h2 style="font-size:20px;margin-top:8px">Admin Portal</h2>
+      <p style="font-size:12px;opacity:0.6;margin-top:4px">Payment Confirmation & Management</p>
+    </div>
+    <input class="form-input" id="adminUsername" placeholder="Username" autocomplete="username">
+    <input class="form-input" id="adminPassword" type="password" placeholder="Password" autocomplete="current-password" onkeyup="if(event.key==='Enter') adminLogin()">
+    <button class="btn-add" onclick="adminLogin()" style="padding:12px;font-size:14px;font-weight:700">🔓 Sign In</button>
+    <div class="login-error" id="adminLoginError"></div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="app" style="display:none">
+<!-- TOP APP NAVIGATION -->
+<div class="nav-bar">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="avatar" style="width:36px;height:36px;font-size:14px;background:#2563eb">WB</div>
+    <div>
+      <b style="font-size:14px;letter-spacing:0.5px">THE WEALTH BLUEPRINT</b><br>
+      <span style="font-size:10px;opacity:0.6">Admin Portal & Payments Management</span>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="h.html" class="nav-link active">🛡️ Admin Portal</a>
+    <a href="onboard.html" class="nav-link">➕ Onboard Members</a>
+    <a href="member.html" class="nav-link">👤 Member Portal</a>
+  </div>
+</div>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="sidebar" id="sidebar">
+  <b>🛡️ Admin Portal</b><br><br>
+  <div style="padding:12px;background:#19325f;border-radius:10px">📊 Dashboard</div>
+  <a href="onboard.html" style="display:block;margin-top:10px;padding:12px;background:#0f1c35;color:#93c5fd;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;border:1px solid #3b82f640">➕ Onboard Members Page</a>
+  <a href="member.html" style="display:block;margin-top:8px;padding:12px;background:#0f1c35;color:#94a3b8;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;border:1px solid #ffffff15">👤 Member Portal</a>
+  <button onclick="resetAll()" style="margin-top:20px;width:100%;background:#dc262620;color:#f87171;border:1px solid #f8717150;padding:10px;border-radius:10px;cursor:pointer">Reset All Data</button>
+  <button onclick="logout()" style="margin-top:8px;width:100%;background:#1e293b;color:#94a3b8;border:1px solid #ffffff20;padding:10px;border-radius:10px;cursor:pointer">🚪 Logout</button>
+</div>
+
+<!-- ADD MEMBER MODAL -->
+<div class="modal" id="memberModal" onclick="if(event.target.id==='memberModal') closeMemberModal()">
+  <div class="modal-box">
+    <h3 style="margin-bottom:12px">➕ Add New Member</h3>
+    <input class="form-input" id="mName" placeholder="Full Name">
+    <input class="form-input" id="mPhone" placeholder="Phone +256...">
+    <input class="form-input" id="mEmail" placeholder="Email (optional)">
+    <select class="form-input" id="mStatus"><option value="Active">Active</option><option value="Pending">Pending</option></select>
+    <div class="p-grid" style="margin-top:8px">
+      <div><span class="p-label">Membership No.</span><div class="p-val" id="generatedMemNo">-</div></div>
+    </div>
+    <button class="btn-green" onclick="saveMember()">Save Member</button>
+    <button onclick="closeMemberModal()" style="width:100%;margin-top:8px;background:transparent;border:1px solid #ffffff20;padding:10px;border-radius:12px;color:white;cursor:pointer">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD PAYMENT MODAL -->
+<div class="modal" id="payModal" onclick="if(event.target.id==='payModal') closePayModal()">
+  <div class="modal-box wide">
+    <h3 style="margin-bottom:12px">💳 Add New Payment</h3>
+    <span class="p-label">Select Member</span>
+    <select class="pay-member-select" id="payMember" onchange="updatePayPreview()"></select>
+    <label class="p-label" for="payAmount">Amount (UGX)</label>
+    <input type="number" class="pay-amount-input" id="payAmount" name="amount" min="1" step="1" inputmode="numeric" placeholder="e.g. 150000" required oninput="updatePayPreview()">
+    <span class="p-label">Payment Method</span>
+    <div class="pay-method-grid">
+      <div class="pay-method active" id="mth1" onclick="selectMethod(1,'MTN Mobile Money')">📱 MTN</div>
+      <div class="pay-method" id="mth2" onclick="selectMethod(2,'Airtel Money')">📱 Airtel</div>
+      <div class="pay-method" id="mth3" onclick="selectMethod(3,'Bank Transfer')">🏦 Bank</div>
+      <div class="pay-method" id="mth4" onclick="selectMethod(4,'Cash')">💵 Cash</div>
+    </div>
+    <label class="p-label" for="payTxn">Transaction ID</label>
+    <input type="text" class="pay-txn" id="payTxn" name="transaction_id" placeholder="e.g. TXN-102938-UG" required oninput="updatePayPreview()">
+    <div class="pay-preview" id="payPreview">Select member and enter amount</div>
+    <button class="btn-green" onclick="savePayment()">💾 Save Payment</button>
+    <button onclick="closePayModal()" style="width:100%;margin-top:8px;background:transparent;border:1px solid #ffffff20;padding:10px;border-radius:12px;color:white;cursor:pointer">Cancel</button>
+  </div>
+</div>
+
+<!-- MEMBER DETAIL MODAL (ADMIN) -->
+<div class="modal" id="detailModal" onclick="if(event.target.id==='detailModal') closeDetail()">
+  <div class="modal-box wide">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="init" id="detInit" style="width:48px;height:48px;font-size:16px">?</div>
+      <div style="flex:1">
+        <b id="detName" style="font-size:15px">Name</b><br>
+        <span style="font-size:11px;opacity:0.6" id="detSub">info</span>
+      </div>
+    </div>
+    <div class="p-grid" style="margin-top:12px">
+      <div><span class="p-label">Phone</span><div class="p-val" id="detPhone">-</div></div>
+      <div><span class="p-label">Email</span><div class="p-val" id="detEmail">-</div></div>
+      <div><span class="p-label">Membership No.</span><div class="p-val" id="detMemNo">-</div></div>
+      <div><span class="p-label">Status</span><div class="p-val" id="detStatus">-</div></div>
+      <div><span class="p-label">Joined</span><div class="p-val" id="detJoined">-</div></div>
+    </div>
+    <div class="form-group" style="margin-top:12px">
+      <label class="form-label">Group Role / Access</label>
+      <select class="form-input" id="adminRoleSelect">
+        <option value="Member">General Member</option>
+        <option value="Chairperson">Chairperson</option>
+        <option value="Vice-Chairperson">Vice-Chairperson</option>
+        <option value="Secretary">Secretary</option>
+        <option value="Treasurer">Treasurer</option>
+        <option value="Auditor">Auditor</option>
+        <option value="Committee">Committee Member</option>
+      </select>
+      <button class="btn-green" onclick="saveAdminMemberRole()" style="margin-top:8px">💾 Save Role</button>
+    </div>
+    <div class="balance-box">
+      <span class="p-label">Total Paid (All Payments)</span>
+      <div style="font-size:20px;font-weight:800;color:#4ade80" id="detBalance">0 UGX</div>
+    </div>
+    <h4 style="font-size:12px;margin-top:14px;opacity:0.7">📜 Payment History</h4>
+    <div id="detHistory" style="margin-top:8px"></div>
+    <button onclick="deleteMemberFromDetail()" style="width:100%;margin-top:12px;background:#dc262620;border:1px solid #f8717150;padding:10px;border-radius:12px;color:#f87171;cursor:pointer">🗑 Delete Member</button>
+    <button onclick="closeDetail()" style="width:100%;margin-top:8px;background:transparent;border:1px solid #ffffff20;padding:10px;border-radius:12px;color:white;cursor:pointer">Close</button>
+  </div>
+</div>
+
+<div class="card header-card">
+  <div class="icon-box" id="menuBtn" onclick="toggleMenu()">☰</div>
+  <div style="flex:1"><h1 align="center">THE WEALTH BLUEPRINT</h1></div>
+  <div style="display:flex;align-items:center;gap:10px" id="adminName">
+    <div class="icon-box" onclick="document.getElementById('search').focus()">🔍</div>
+    <div class="icon-box">🔔</div>
+    <div class="avatar">AK</div>
+    <div><b style="font-size:14px">Admin</b><br><span style="font-size:11px;opacity:0.5">Kampala, UG</span></div>
+  </div>
+</div>
+
+<div class="tabs" id="tabsRow">
+  <div class="tab active" id="tabPay" onclick="switchTab('pay')">💳 Payments</div>
+  <div class="tab" id="tabRec" onclick="switchTab('rec')">📊 Records</div>
+  <div class="tab" id="tabMem" onclick="switchTab('mem')">👥 Members (<span id="tabMemCount">0</span>)</div>
+</div>
+
+<!-- PAYMENTS VIEW -->
+<div id="viewPay">
+  <div class="card">
+    <h1 style="font-size:20px;font-weight:800">Member Payment Confirmation</h1>
+    <p style="font-size:11px;opacity:0.6;margin-top:4px">Supabase • UGX</p>
+    <button class="btn-add" onclick="openPayModal()">+ Add Payment</button>
+    <button onclick="exportCSV()" style="width:100%;margin-top:8px;background:transparent;border:1px solid #ffffff20;padding:10px;border-radius:12px;color:white;cursor:pointer">⬇ Export CSV</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card" onclick="showStatDetail('pending')"><div style="display:flex;justify-content:space-between"><span style="font-size:10px;opacity:0.6">Pending</span><span>🕒</span></div><div class="stat-big" id="pendingCount">0</div><div style="font-size:10px;color:#ff9d3f" id="pendingSub">Awaiting</div><div class="stat-hint">Tap to view</div></div>
+    <div class="stat-card" onclick="showStatDetail('total')"><div style="display:flex;justify-content:space-between"><span style="font-size:10px;opacity:0.6">Total UGX</span><span>$</span></div><div style="font-size:14px;font-weight:800;margin-top:8px" id="totalUGX">0 UGX</div><div style="font-size:10px;color:#60a5fa" id="usdSub">$0</div><div class="stat-hint">Tap to view</div></div>
+    <div class="stat-card" onclick="showStatDetail('confirmed')"><div style="display:flex;justify-content:space-between"><span style="font-size:10px;opacity:0.6">Confirmed Today</span><span>✓</span></div><div class="stat-big" id="confirmedCount">0</div><div style="font-size:10px;color:#4ade80">Done</div><div class="stat-hint">Tap to view</div></div>
+    <div class="stat-card" style="border:1px solid #4ade8050" onclick="showStatDetail('confirmedTotal')"><div style="display:flex;justify-content:space-between"><span style="font-size:10px;opacity:0.6">Confirmed Total</span><span>💰</span></div><div style="font-size:14px;font-weight:800;margin-top:8px" id="confirmedTotal">0 UGX</div><div style="font-size:10px;color:#4ade80" id="confirmedTotalSub">Confirmed money</div><div class="stat-hint">Tap to view</div></div>
+    <div class="stat-card" style="border:1px solid #f8717150" onclick="showStatDetail('rejected')"><div style="display:flex;justify-content:space-between"><span style="font-size:10px;opacity:0.6">Rejected</span><span>✕</span></div><div class="stat-big" id="rejectedCount">0</div><div style="font-size:10px;color:#f87171" id="rejectedSub">Rejected payments</div><div class="stat-hint">Tap to view</div></div>
+    <div class="stat-card" style="border:1px solid #a855f750" onclick="showStatDetail('members')"><div style="display:flex;justify-content:space-between"><span style="font-size:10px;opacity:0.6">Total Members</span><span>👥</span></div><div class="stat-big" id="totalMembers">0</div><div style="font-size:10px;color:#c084fc" id="membersSub">0 active</div><div class="stat-hint">Tap to view</div></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between"><b style="font-size:13px">Pending Queue</b><span class="badge" id="badgePending">0</span></div>
+    <input class="search-input" id="search" placeholder="🔍 Search name, phone, Txn ID" oninput="render()">
+    <div id="list"></div>
+  </div>
+</div>
+
+<!-- RECORDS VIEW -->
+<div id="viewRec" style="display:none">
+  <div class="card">
+    <h3>📊 Payment Records by Date / Month / Year</h3>
+    <div class="filter-bar">
+      <input type="date" class="filter-select" id="fDate" onchange="applyFilter()">
+      <input type="month" class="filter-select" id="fMonth" onchange="applyFilter()">
+      <select class="filter-select" id="fYear" onchange="applyFilter()"></select>
+      <button class="filter-clear" onclick="clearFilter()">✕ Clear</button>
+    </div>
+    <div class="filter-summary" id="filterSummary">Showing all records</div>
+    <div class="rec-stats">
+      <div class="rec-stat">💰 Filtered Total: <span id="recTotal">0 UGX</span></div>
+      <div class="rec-stat">✅ Confirmed: <span id="recConfirmed">0</span></div>
+      <div class="rec-stat">🕒 Pending: <span id="recPending">0</span></div>
+      <div class="rec-stat">✕ Rejected: <span id="recRejected">0</span></div>
+    </div>
+    <div id="recList"></div>
+  </div>
+</div>
+
+<!-- MEMBERS VIEW (ADMIN) -->
+<div id="viewMem" style="display:none">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>👥 All Members</h3>
+      <span class="badge" id="memberBadge" style="background:#a855f7">0 Members</span>
+    </div>
+    <input class="search-input" id="searchMember" placeholder="🔍 Search members..." oninput="renderMembers()">
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn-green" onclick="openMemberModal()" style="flex:1">+ Add New Member</button>
+      <button onclick="window.location.href='onboard.html'" style="background:#2563eb;color:white;border:none;padding:12px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer">➕ Go to Onboard Page</button>
+    </div>
+    <div id="membersList" style="margin-top:12px"></div>
+  </div>
+</div>
+</div>
+
+<div id="supabaseStatus" role="alert" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:20;background:#7f1d1d;color:#fecaca;padding:12px;border-radius:8px;font-size:12px"></div>
+<script src="backend.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
